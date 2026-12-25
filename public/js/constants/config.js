@@ -23,7 +23,7 @@ export const CONFIG = {
     LIGHT: 'light',
   },
   DEFAULT_VOICE: 'Puck',
-  DEFAULT_MODEL: 'gemini-3.8-live',
+  DEFAULT_MODEL: 'gemini-4-live',
   SAMPLE_RATE_INPUT: 16000,
   SAMPLE_RATE_OUTPUT: 24000,
   AUDIO_UNLOCK_SILENT_FRAME_COUNT: 256,

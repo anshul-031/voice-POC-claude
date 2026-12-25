@@ -24,8 +24,8 @@ const { mockConnect, mockSession, state } = vi.hoisted(() => {
 vi.mock('@google/genai', () => ({
   GoogleGenAI: class {
     public live = { connect: mockConnect };
-     
-    constructor() {}
+
+    constructor() { }
   },
   Modality: { AUDIO: 'AUDIO' },
 }));
@@ -35,25 +35,25 @@ describe('GeminiLiveService', () => {
     vi.clearAllMocks();
     geminiLiveService.sessions.clear();
     state.callbacks = null;
-    vi.spyOn(console, 'log').mockImplementation(() => {});
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => { });
+    vi.spyOn(console, 'error').mockImplementation(() => { });
   });
 
   it('should hit 90%+ coverage', async () => {
-    const callbacks = { 
-      systemPrompt: 'sys', 
-      voiceName: 'vn', 
+    const callbacks = {
+      systemPrompt: 'sys',
+      voiceName: 'vn',
       modelName: 'mn',
-      onAudio: vi.fn(), 
+      onAudio: vi.fn(),
       onTranscript: vi.fn(),
       onTurnComplete: vi.fn(),
-      onInterrupted: vi.fn(), 
-      onError: vi.fn(), 
+      onInterrupted: vi.fn(),
+      onError: vi.fn(),
       onClose: vi.fn(),
     };
     await geminiLiveService.createSession('sid', callbacks);
     expect(geminiLiveService.hasSession('sid')).toBe(true);
-    
+
     // Trigger callbacks
     if (state.callbacks) {
       // Test serverContent branches
@@ -98,7 +98,7 @@ describe('GeminiLiveService', () => {
       state.callbacks.onerror('raw-error');
       state.callbacks.onclose({ reason: 'done' });
     }
-    
+
     // Create session to test sending
     await geminiLiveService.createSession('sid2', callbacks);
     const sid2Entry = geminiLiveService.sessions.get('sid2');
@@ -139,7 +139,7 @@ describe('GeminiLiveService', () => {
     await geminiLiveService.sendText('sid2', 'text');
 
     await geminiLiveService.closeSession('sid2');
-    
+
     // close fail block
     await geminiLiveService.createSession('sid3', callbacks);
     const sid3Entry = geminiLiveService.sessions.get('sid3');
@@ -157,7 +157,7 @@ describe('GeminiLiveService', () => {
     await geminiLiveService.createSession('sid4', callbacks);
     mockSession.close.mockImplementationOnce(() => { throw 'RAW_CLOSE_ERR'; });
     await geminiLiveService.closeSession('sid4');
-    
+
     // no session
     await geminiLiveService.sendAudio('missing', 'a');
     await geminiLiveService.sendText('missing', 't');
@@ -181,18 +181,18 @@ describe('GeminiLiveService', () => {
       });
       state.callbacks.onmessage({ data: 'audio' });
       state.callbacks.onerror(new Error()); // no e.message
-      
+
       // onclose deletes the session
       state.callbacks.onclose({}); // no reason
-      
+
       // Test messages when entry is undefined (already closed)
-      state.callbacks.onmessage({ data: 'audio' }); 
-      state.callbacks.onmessage({ 
-        serverContent: { 
-          modelTurn: { 
-            parts: [{ inlineData: { mimeType: 'audio/pcm', data: 'a' } }], 
-          }, 
-        }, 
+      state.callbacks.onmessage({ data: 'audio' });
+      state.callbacks.onmessage({
+        serverContent: {
+          modelTurn: {
+            parts: [{ inlineData: { mimeType: 'audio/pcm', data: 'a' } }],
+          },
+        },
       });
     }
   });
@@ -266,7 +266,7 @@ describe('GeminiLiveService', () => {
 
   it('should rotate through multiple Gemini API keys round-robin across sessions', async () => {
     geminiLiveService.keyManager.setKeys(['key-1', 'key-2', 'key-3']);
-    
+
     const callbacks = {
       systemPrompt: 'sys',
       voiceName: 'Puck',
@@ -303,7 +303,7 @@ describe('GeminiLiveService', () => {
 
   it('should fallback to default model when an unsupported model is requested', () => {
     const resolved = (geminiLiveService as any)._resolveModel('unsupported-custom-model');
-    expect(resolved).toBe('gemini-3.8-live');
+    expect(resolved).toBe('gemini-4-live');
   });
 
   it('should include thinkingConfig when extended-thinking model is used', async () => {
@@ -324,6 +324,19 @@ describe('GeminiLiveService', () => {
     await geminiLiveService.createSession('sid-standard', {
       modelName: 'gemini-3.8-live',
     });
+    const lastCall = mockConnect.mock.calls.at(-1)?.[0];
+    expect(lastCall.config.thinkingConfig).toBeUndefined();
+  });
+
+  it('should support gemini-4-live without falling back or setting thinkingConfig', async () => {
+    await geminiLiveService.createSession('sid-gemini-4-live', {
+      modelName: 'gemini-4-live',
+    });
+    expect(mockConnect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        model: 'gemini-4-live',
+      }),
+    );
     const lastCall = mockConnect.mock.calls.at(-1)?.[0];
     expect(lastCall.config.thinkingConfig).toBeUndefined();
   });

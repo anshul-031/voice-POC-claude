@@ -37,7 +37,9 @@ export function renderVoiceGrid(voices) {
 export function renderModelSelect(models) {
   const select = /** @type {HTMLSelectElement} */ (document.getElementById('form-model'));
   if (!select) return;
-  select.innerHTML = models.map(m => `<option value="${m.id}">${m.name} — ${m.description}</option>`).join('');
+  select.innerHTML = models
+    .map(m => `<option value="${m.id}"${m.id === CONFIG.DEFAULT_MODEL ? ' selected' : ''}>${m.name} — ${m.description}</option>`)
+    .join('');
 }
 
 /**

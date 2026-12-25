@@ -29,9 +29,14 @@ export const AVAILABLE_VOICES: Voice[] = [
 
 export const AVAILABLE_MODELS: Model[] = [
   {
+    id: 'gemini-4-live',
+    name: 'Gemini 4 Live',
+    description: 'Latest unified real-time multimodal model with ultra-low latency audio (default)',
+  },
+  {
     id: 'gemini-3.8-live',
     name: 'Gemini 3.8 Live',
-    description: 'Fastest real-time multimodal model with low-latency conversational audio (default)',
+    description: 'Fast real-time multimodal model with low-latency conversational audio',
   },
   {
     id: 'gemini-3.8-live-extended-thinking',

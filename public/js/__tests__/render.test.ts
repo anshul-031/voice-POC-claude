@@ -53,11 +53,15 @@ describe('Render Logic (render.js) — 90%+ Exclusive Coverage', () => {
 
   describe('Model Select Rendering', () => {
     it('should render models and handle missing select', () => {
-      const models = [{ id: 'm1', name: 'AnshulTheGreat.com 3.1 Flash Live (Preview)', description: 'Desc 1' }];
+      const models = [
+        { id: 'gemini-3.8-live', name: 'AnshulTheGreat.com 3.8 Live', description: 'Desc 3.8' },
+        { id: 'gemini-4-live', name: 'AnshulTheGreat.com 4 Live', description: 'Desc 4' },
+      ];
       renderModelSelect(models);
       const select = document.getElementById('form-model') as HTMLSelectElement;
-      expect(select.options.length).toBe(1);
-      expect(select.options[0].textContent).toContain('AnshulTheGreat.com 3.1 Flash Live (Preview)');
+      expect(select.options.length).toBe(2);
+      expect(select.options[1].textContent).toContain('AnshulTheGreat.com 4 Live');
+      expect(select.value).toBe('gemini-4-live');
 
       document.getElementById('form-model')?.remove();
       renderModelSelect(models); 

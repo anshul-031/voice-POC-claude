@@ -35,7 +35,7 @@ export const AUDIO_CONFIG = {
   SAMPLE_RATE_OUTPUT: 24000,
   PCM_BYTES_PER_SAMPLE: 2,
   DEFAULT_VOICE: 'Puck',
-  DEFAULT_MODEL: 'gemini-3.8-live',
+  DEFAULT_MODEL: 'gemini-4-live',
   EXTENDED_THINKING_MODEL_SUBSTRING: 'extended-thinking',
   EXTENDED_THINKING_LEVEL: 'LOW',
 } as const;
